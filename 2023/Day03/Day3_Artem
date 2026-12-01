@@ -1,0 +1,70 @@
+def issymbol(char):
+    return char != '' and char != '.' and not char.isdigit()
+
+
+def getnumarea(matrix, num):
+    return set([(y, x) for (y, x) in num[1] if y >= 0 and y <= len(matrix) - 1 and x >= 0 and x <= len(matrix[0]) - 1])
+
+
+def getadjnumbers(matrix, numbersinfo, y, x):
+    res = []
+    for num in numbersinfo:
+        if (y, x) in getnumarea(matrix, num):
+            res.append(num)
+    return res
+
+
+f = open("data3.txt", "r")
+lines = f.read().splitlines()
+
+numbersinfo = []
+
+for iy, line in enumerate(lines):
+    numberstart = -1
+    numberstring = ''
+    numberarea = []
+    for ix, char in enumerate(line):
+        if char.isdigit():
+            if numberstring == '':
+                numberstart = ix
+            numberstring += char
+            numberarea.append((iy - 1, ix - 1))
+            numberarea.append((iy - 1, ix))
+            numberarea.append((iy - 1, ix + 1))
+            numberarea.append((iy, ix - 1))
+            numberarea.append((iy, ix + 1))
+            numberarea.append((iy + 1, ix - 1))
+            numberarea.append((iy + 1, ix))
+            numberarea.append((iy + 1, ix + 1))
+        if (not char.isdigit() and numberstring != '') or (numberstring != '' and ix == (len(line) - 1)):
+            x = ix
+            if ix == (len(line) - 1):
+                x -= len(numberstring) - 1
+            else:
+                x -= len(numberstring)
+            number = int(numberstring)
+            numbersinfo.append((number, numberarea))
+            numberstring = ''
+            numberarea = []
+
+sum1 = 0
+
+for number in numbersinfo:
+    numarea = getnumarea(lines, number)
+    for (y, x) in numarea:
+        if issymbol(lines[y][x]):
+            sum1 += number[0]
+            break
+
+print('Part 1 = ' + str(sum1))
+
+sum2 = 0
+
+for iy, line in enumerate(lines):
+    for ix, char in enumerate(line):
+        if char == '*':
+            nums = getadjnumbers(lines, numbersinfo, iy, ix)
+            if len(nums) == 2:
+                sum2 += nums[0][0] * nums[1][0]
+
+print('Part 2 = ' + str(sum2))
